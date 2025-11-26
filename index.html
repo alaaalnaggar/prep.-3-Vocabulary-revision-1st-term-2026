@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Alaa El-Naggar - Interactive Revisions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .en-font {
+            font-family: 'Poppins', sans-serif;
+            direction: ltr;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .option-radio:checked + label {
+            background-color: #e0f2fe;
+            border-color: #3b82f6;
+            font-weight: bold;
+        }
+        .animate-pop {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .fade-out {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555; 
+        }
+    </style>
+</head>
+<body class="text-gray-800 pb-20">
+
+    <!-- Intro Overlay -->
+    <div id="intro-overlay" class="fixed inset-0 z-50 bg-blue-900 flex flex-col items-center justify-center text-white text-center p-4">
+        <h1 class="text-4xl md:text-6xl font-bold mb-4 text-yellow-400">Mr. Alaa Al-Naggar</h1>
+        <h2 class="text-2xl md:text-4xl mb-6">Interactive Exams</h2>
+        <div class="text-xl md:text-2xl mb-8 font-mono bg-blue-800 px-6 py-2 rounded-lg border border-blue-600">01500073600</div>
+        <p class="text-lg md:text-xl italic mb-10 text-gray-300">ذاكر - راجع - واعرف درجتك الكترونيا</p>
+        <div id="countdown" class="text-8xl font-bold text-white animate-pulse">3</div>
+    </div>
+
+    <!-- Celebration Overlay (Hidden by default) -->
+    <div id="celebration-overlay" class="hidden fixed inset-0 z-50 bg-black flex flex-col items-center justify-center text-center p-4">
+        <div class="border-4 border-green-500 p-8 rounded-xl bg-gray-900 shadow-[0_0_50px_rgba(34,197,94,0.5)]">
+            <h1 class="text-3xl md:text-5xl font-bold text-red-600 mb-4 animate-bounce">Congratulations!</h1>
+            <h2 class="text-2xl text-white mb-6">You have finished the task</h2>
+            <h3 class="text-xl text-green-400 mb-8">هذه هى نتائجك</h3>
+            
+            <div class="border-4 border-yellow-500 rounded-lg p-6 bg-gray-800">
+                <p id="celeb-name" class="text-white text-2xl font-bold mb-2"></p>
+                <p id="celeb-score" class="text-yellow-400 text-4xl font-bold"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-app" class="hidden min-h-screen flex flex-col">
+        
+        <!-- Header -->
+        <header class="glass-header sticky top-0 z-40 shadow-sm">
+            <div class="container mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center text-center md:text-right">
+                <div>
+                    <h1 class="text-2xl font-bold text-blue-700">Mr. Alaa El-Naggar <span class="text-gray-600 text-lg">مستر علاء النجار</span></h1>
+                    <p class="text-sm text-gray-500">Interactive English Revisions مراجعة تفاعلية</p>
+                </div>
+                <div class="mt-2 md:mt-0 text-left md:text-right">
+                    <span id="header-model-name" class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded border border-blue-400">Select a Model</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Login / Selection Screen -->
+        <div id="login-screen" class="flex-grow flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-lg">
+                <h2 class="text-2xl font-bold text-center mb-6 text-gray-700">Student Login تسجيل الدخول</h2>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2 text-right">Enter Your Name ادخل اسمك</label>
+                    <input type="text" id="student-name" class="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Type your name here...">
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2 text-right">Select Model اختر النموذج</label>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+                        <!-- Generates 10 model buttons -->
+                        <button onclick="startQuiz(1)" class="model-btn bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold py-2 px-4 rounded border border-blue-200 transition">Model 1</button>
+                        <button onclick="startQuiz(2)" class="model-btn bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold py-2 px-4 rounded border border-blue-200 transition">Model 2</button>
+                        <button onclick="startQuiz(3)" class="model-btn bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold py-2 px-4 rounded border border-blue-200 transition">Model 3</button>
+                        <button onclick="startQuiz(4)" class="model-btn bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold py-2 px-4 rounded border border-blue-200 transition">Model 4</button>
+                        <button onclick="startQuiz(5)" class="model-btn bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold py-2 px-4 rounded border border-blue-200 transition">Model 5</button>
+                        <button onclick="startQuiz(6)" class="model-btn bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold py-2 px-4 rounded border border-blue-200 transition">Model 6</button>
+                        <button onclick="startQuiz(7)" class="model-btn bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold py-2 px-4 rounded border border-blue-200 transition">Model 7</button>
+                        <button onclick="startQuiz(8)" class="model-btn bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold py-2 px-4 rounded border border-blue-200 transition">Model 8</button>
+                        <button onclick="startQuiz(9)" class="model-btn bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold py-2 px-4 rounded border border-blue-200 transition">Model 9</button>
+                        <button onclick="startQuiz(10)" class="model-btn bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold py-2 px-4 rounded border border-blue-200 transition">Model 10</button>
+                    </div>
+                </div>
+
+                <div id="login-error" class="hidden text-red-500 text-sm text-center font-bold mb-4">Please enter your name first! من فضلك ادخل اسمك اولا</div>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden container mx-auto px-4 py-8">
+            <div id="questions-container" class="space-y-6">
+                <!-- Questions injected via JS -->
+            </div>
+            
+            <div class="mt-8 text-center">
+                <button onclick="finishQuiz()" class="bg-gradient-to-r from-green-500 to-green-700 hover:from-green-600 hover:to-green-800 text-white font-bold py-4 px-12 rounded-full shadow-lg transform transition hover:scale-105 text-xl">
+                    Finish Exam إنهاء الامتحان
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden container mx-auto px-4 py-8">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden mb-8">
+                <div class="bg-blue-600 p-6 text-white text-center">
+                    <h2 class="text-3xl font-bold mb-2">Exam Results نتيجة الامتحان</h2>
+                    <p id="result-student-name" class="text-xl opacity-90"></p>
+                </div>
+                <div class="p-8 text-center">
+                    <div class="inline-block p-6 rounded-full border-8 border-blue-100 mb-4">
+                        <span id="final-score" class="text-5xl font-bold text-blue-600">0/0</span>
+                    </div>
+                    <p id="feedback-msg" class="text-2xl font-bold mb-4"></p>
+                    <div class="w-full bg-gray-200 rounded-full h-4 dark:bg-gray-700 mb-4">
+                        <div id="progress-bar" class="bg-blue-600 h-4 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="corrections-container" class="space-y-6">
+                <h3 class="text-2xl font-bold text-gray-700 border-b-2 border-gray-200 pb-2 mb-6">Review Incorrect Answers مراجعة الأخطاء</h3>
+                <!-- Wrong answers injected here -->
+            </div>
+
+            <div class="mt-8 text-center">
+                <button onclick="location.reload()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-lg shadow transition">
+                    Try Another Model نموذج آخر
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="fixed bottom-0 w-full bg-gray-800 text-white py-3 text-center text-sm z-40 border-t border-gray-700">
+            <p>صمم بواسطة مستر علاء النجار 01500073600</p>
+        </footer>
+    </div>
+
+    <!-- Data & Logic -->
+    <script>
+        // --- Question Database (Parsed from PDF) ---
+        // New Questions from Nagy Fathy File
+        const questionBank = [
+            { q: "Self-... means learning more about who you are.", type: "mcq", options: ["discovery", "esteem", "confidence", "denial"], ans: "discovery" },
+            { q: "To ... is to have a high opinion of someone or something.", type: "mcq", options: ["find", "value", "look", "identify"], ans: "value" },
+            { q: "... means being famous.", type: "mcq", options: ["Popularity", "Curiosity", "Responsibility", "Individuality"], ans: "Popularity" },
+            { q: "... is where someone comes from.", type: "mcq", options: ["Backbone", "Background", "Pack", "Backward"], ans: "Background" },
+            { q: "The word ... means one of a kind.", type: "mcq", options: ["unique", "ordinary", "common", "usual"], ans: "unique" },
+            { q: "At school, many students think they must look or act a certain way to ...", type: "mcq", options: ["pull out", "turn on", "look for", "fit in"], ans: "fit in" },
+            { q: "My ... isn't about what others see, it's about who I really am inside.", type: "mcq", options: ["culture", "country", "identity", "nation"], ans: "identity" },
+            { q: "My background is simple: I come from a family that ... hard work and kindness.", type: "mcq", options: ["dislikes", "hates", "values", "refuses"], ans: "values" },
+            { q: "These beliefs ... my character and help me know what's right.", type: "mcq", options: ["shape", "shade", "chop", "share"], ans: "shape" },
+            { q: "I may not be the loudest person in class, but I believe listening is one of my ...", type: "mcq", options: ["strengths", "possessions", "weakness", "power"], ans: "strengths" },
+            { q: "Sometimes, I feel pressure from ... media to change how I act or dress.", type: "mcq", options: ["society", "sociable", "social", "mass"], ans: "social" },
+            { q: "I remind myself that being real is more important than being ...", type: "mcq", options: ["unpopular", "infamous", "unknown", "popular"], ans: "popular" },
+            { q: "Through self-discovery, I've found more ...", type: "mcq", options: ["confidence", "concrete", "carts", "carrots"], ans: "confidence" },
+            { q: "I now know that being ... doesn't mean being strange - it means being real.", type: "mcq", options: ["unique", "useful", "uniform", "unicorn"], ans: "unique" },
+            { q: "With resilience and self-..., I can grow into the person I want to be.", type: "mcq", options: ["strength", "special", "esteem", "system"], ans: "esteem" },
+            { q: "To ... is to help or encourage somebody.", type: "mcq", options: ["support", "depress", "value", "identify"], ans: "support" },
+            { q: "... is the process of growing physically, mentally or emotionally.", type: "mcq", options: ["Growth", "Trai", "Support", "Start"], ans: "Growth" },
+            { q: "... is a particular quality in your personality.", type: "mcq", options: ["A", "Trait", "Toy", "Support"], ans: "Trait" },
+            { q: "... is the qualities that make somebody different from other people.", type: "mcq", options: ["Individuality", "Integrity", "Engineering", "Mind"], ans: "Individuality" },
+            { q: "To be ... is to feel sure about your abilities, qualities or decisions.", type: "mcq", options: ["greedy", "honest", "confident", "unsure"], ans: "confident" },
+            { q: "To be ... is to be interested in discovering new things.", type: "mcq", options: ["careful", "useful", "confident", "curious"], ans: "curious" },
+            { q: "To be ... is to adapt to challenging situations.", type: "mcq", options: ["resilient", "unique", "alone", "curly"], ans: "resilient" },
+            { q: "Good ... is the key to strong relationships.", type: "mcq", options: ["communication", "action", "suggestion", "fiction"], ans: "communication" },
+            { q: "The way you talk and listen affects your ... with others.", type: "mcq", options: ["connection", "collection", "picture", "photo"], ans: "connection" },
+            { q: "Communication includes your tone of voice and your ... expression.", type: "mcq", options: ["nasal", "legs", "facial", "hands"], ans: "facial" },
+            { q: "Even a simple smile or a text ... can show someone you care.", type: "mcq", options: ["massage", "lesson", "book", "message"], ans: "message" },
+            { q: "Social media and texting make it easy to stay ... touch.", type: "mcq", options: ["on", "at", "in", "of"], ans: "in" },
+            { q: "Social media and texting make it easy to stay in touch but sometimes messages are ...", type: "mcq", options: ["clear", "misunderstood", "nice", "understood"], ans: "misunderstood" },
+            { q: "... can lead to conflict or distance between people.", type: "mcq", options: ["Miscommunication", "Connection", "Relation", "Identity"], ans: "Miscommunication" },
+            { q: "Being honest and ... helps to strengthen the bond between people.", type: "mcq", options: ["supportive", "discouraging", "setback", "naughty"], ans: "respectful" },
+            { q: "Sometimes, conflicts happen even in close ...", type: "mcq", options: ["misunderstanding", "relationships", "misbehaviors", "disadvantages"], ans: "relationships" },
+            { q: "The best way to ... problems is through calm, honest discussion.", type: "mcq", options: ["rise", "increase", "resolve", "reconnect"], ans: "resolve" },
+            { q: "... is failure to understand correctly.", type: "mcq", options: ["Misunderstanding", "Misuse", "Mislead", "Mass media"], ans: "Misunderstanding" },
+            { q: "... is a relationship or link between people.", type: "mcq", options: ["Correction", "Connection", "Collection", "Action"], ans: "Connection" },
+            { q: "A ... is a strong connection between people.", type: "mcq", options: ["bold", "bald", "bond", "band"], ans: "bond" },
+            { q: "To ... is to share thoughts, feelings or ideas.", type: "mcq", options: ["communicate", "allow", "let", "join"], ans: "communicate" },
+            { q: "To ... is to find a solution to a problem or a conflict.", type: "mcq", options: ["resolve", "salute", "say", "tell"], ans: "resolve" },
+            { q: "The ... people show care and regard for others.", type: "mcq", options: ["respectful", "shy", "ashamed", "lazy"], ans: "respectful" },
+            { q: "Those who are ... are ready to give help or encouragement.", type: "mcq", options: ["frustrated", "upset", "supportive", "annoyed"], ans: "supportive" },
+            { q: "Which is more important texting or taking face-to-...", type: "mcq", options: ["face", "advice", "opinion", "point"], ans: "face" },
+            { q: "What ... the misunderstanding with your friend?", type: "mcq", options: ["reasoned", "argued", "agreed", "caused"], ans: "caused" },
+            { q: "A ... means a movement, a sign or action that shows emotion or feeling.", type: "mcq", options: ["position", "Connection", "communication", "gesture"], ans: "gesture" },
+            { q: "... means emotionally or physically not close.", type: "mcq", options: ["close", "distant", "near", "click"], ans: "distant" },
+            { q: "... having purpose, deep importance or feeling.", type: "mcq", options: ["Minute", "Meaningless", "Meaningful", "Careful"], ans: "Meaningful" },
+            { q: "To ... is to build a relationship again after distance.", type: "mcq", options: ["reconnect", "relocate", "rewrite", "reread"], ans: "reconnect" },
+            { q: "To ... means looking for information for something.", type: "mcq", options: ["look", "upset", "support", "research"], ans: "research" },
+            { q: "To be ... is to be given power or confidence to do something.", type: "mcq", options: ["powered", "empowered", "respected", "regarded"], ans: "empowered" },
+            { q: "... means not giving up when things are hard.", type: "mcq", options: ["Resilience", "Trust", "Confidence", "Rely"], ans: "Resilience" },
+            { q: "... is the qualities that make a person unique.", type: "mcq", options: ["Personal", "Frustration", "Individuality", "Respect"], ans: "Individuality" },
+            { q: "... is the ability to recover after difficulty.", type: "mcq", options: ["Courage", "Core", "Resilience", "Background"], ans: "Resilience" },
+            { q: "To be ... is to be open and clear about everything.", type: "mcq", options: ["vague", "secret", "mysterious", "frank"], ans: "frank" },
+            { q: "A ... is a plan or a suggestion for others to consider.", type: "mcq", options: ["proposal", "plan", "map", "chart"], ans: "proposal" },
+            { q: "... means not giving up until achieving something.", type: "mcq", options: ["Frustration", "Connection", "Determination", "Contact"], ans: "Determination" },
+            { q: "To be ... is to feel annoyed or upset.", type: "mcq", options: ["happy", "frustrated", "pleased", "excited"], ans: "frustrated" },
+            { q: "The synonym of ... is uncomfortably or embarrassing.", type: "mcq", options: ["nice", "ugly", "awkward", "fat"], ans: "awkward" },
+            { q: "The absence of sound is known as ...", type: "mcq", options: ["silence", "laughter", "happiness", "connection"], ans: "silence" },
+            { q: "My brothers and my sisters are my ...", type: "mcq", options: ["parents", "siblings", "grandparents", "ancestors"], ans: "siblings" },
+            { q: "The word wood can be an adjective by adding the ...", type: "mcq", options: ["suffix", "adj", "prep", "en"], ans: "en" },
+            { q: "To make the word tradition an adjective, we add the suffix ...", type: "mcq", options: ["en", "tion", "al", "ice"], ans: "al" },
+            { q: "Footballers nowadays ... a lot of money.", type: "mcq", options: ["win", "gain", "earn", "beat"], ans: "earn" },
+            { q: "Omar sat at the table and his parents sat across ... him.", type: "mcq", options: ["on", "from", "among", "over"], ans: "from" },
+            { q: "I can't study well due to the noise ...", type: "mcq", options: ["discussion", "distraction", "connection", "quietness"], ans: "distraction" },
+            { q: "That small act of communication helped them ... again and talked to each other.", type: "mcq", options: ["rearrange", "replay", "redo", "reconnect"], ans: "reconnect" },
+            { q: "Zeina decided to ... responsibility for her idea.", type: "mcq", options: ["take", "make", "do", "write"], ans: "take" },
+            { q: "She felt hurt but she showed ...", type: "mcq", options: ["weakness", "resilience", "disadvantages", "drawbacks"], ans: "resilience" },
+            { q: "Everyone ... a nice place to learn and eat.", type: "mcq", options: ["deserves", "detests", "dislikes", "hates"], ans: "deserves" },
+            { q: "The hospital, school, post office will be controlled by the Artificial ...", type: "mcq", options: ["Intelligence", "lake", "milk", "limbs"], ans: "Intelligence" },
+            { q: "The Artificial Intelligence will be used in many ... such as medicine and education.", type: "mcq", options: ["classes", "fields", "farms", "clubs"], ans: "fields" },
+            { q: "Artificial Intelligence can ... music.", type: "mcq", options: ["do", "feel", "imagine", "compose"], ans: "compose" },
+            { q: "Robots and AI can't truly understand ...", type: "mcq", options: ["orders", "technology", "emotions", "music"], ans: "emotions" },
+            { q: "A robot is a machine which can ... tasks.", type: "mcq", options: ["make", "take", "give", "do"], ans: "do" },
+            { q: "Some robots are very simple others are more ...", type: "mcq", options: ["boring", "easy", "advanced", "tired"], ans: "advanced" },
+            { q: "Artificial Intelligence allows the robot to ... decisions.", type: "mcq", options: ["do", "make", "read", "put"], ans: "make" },
+            { q: "Scientists will ... the current technology.", type: "mcq", options: ["prove", "disapprove", "improve", "approve"], ans: "improve" },
+            { q: "We add the prefix ... to give the opposite of connection.", type: "mcq", options: ["im", "in", "ir", "dis"], ans: "dis" },
+            { q: "There are lots of nice AI ... on my mobile.", type: "mcq", options: ["apps", "apes", "abilities", "apples"], ans: "apps" },
+            { q: "In schools robots can help students ... languages.", type: "mcq", options: ["learn", "miss", "forget", "do"], ans: "learn" },
+            { q: "AI and robots are not ... They are different.", type: "mcq", options: ["different", "useful", "good", "the same"], ans: "the same" },
+            { q: "At hospitals, robots can help during ...", type: "mcq", options: ["cooking", "playing", "surgery", "sleep"], ans: "surgery" },
+            { q: "Robots and AI still have ... as they don't understand emotion.", type: "mcq", options: ["limits", "laws", "rules", "roles"], ans: "limits" },
+            { q: "Robots and AI need ... to help or program them.", type: "mcq", options: ["cats", "dogs", "humans", "plants"], ans: "humans" },
+            { q: "Try again. Don't be ...", type: "mcq", options: ["good", "nice", "brilliant", "disappointed"], ans: "disappointed" },
+            { q: "Disappointed is the synonym of ...", type: "mcq", options: ["content", "happy", "upset", "pleased"], ans: "upset" },
+            { q: "Abnormal is the antonym of ...", type: "mcq", options: ["unusual", "strange", "odd", "normal"], ans: "normal" },
+            { q: "The robots can't react to your fear or your ... on your face.", type: "mcq", options: ["smile", "noise", "sound", "voice"], ans: "smile" },
+            { q: "The synonym of kind is ...", type: "mcq", options: ["cruel", "unkind", "bad", "friendly"], ans: "friendly" },
+            { q: "The ... of our project is lack of money.", type: "mcq", options: ["weakness", "kindness", "actress", "hostess"], ans: "weakness" },
+            { q: "I couldn't describe her ... when she succeeded.", type: "mcq", options: ["sad", "happy", "pleased", "happiness"], ans: "happiness" },
+            { q: "To give the opposite of behaviour, we add the prefix ...", type: "mcq", options: ["dis", "im", "ir", "mis"], ans: "mis" },
+            { q: "Creative and imaginative are ...", type: "mcq", options: ["synonyms", "antonyms", "different", "opposite"], ans: "synonyms" },
+            { q: "To give the opposite of 'honest', we add the prefix ...", type: "mcq", options: ["il", "ir", "dis", "un"], ans: "dis" },
+            { q: "... are important topics or problems that people talk about or try to fix.", type: "mcq", options: ["Choices", "Decisions", "Issues", "Tools"], ans: "Issues" },
+            { q: "... are jobs or actions that need to be done.", type: "mcq", options: ["Skulls", "Tasks", "Tusks", "Matters"], ans: "Tasks" },
+            { q: "... means very modern, developed or complex not basic.", type: "mcq", options: ["Ancient", "Old", "New", "Advanced"], ans: "Advanced" },
+            { q: "... is the way someone or something acts or responds.", type: "mcq", options: ["Behaviour", "Medicine", "Robot", "Vacuum"], ans: "Behaviour" },
+            { q: "... is the point where something stops or can't go further.", type: "mcq", options: ["Light", "Land", "Reduce", "Limit"], ans: "Limit" },
+            { q: "... includes feelings like happiness, sadness, anger or fear.", type: "mcq", options: ["Behaviour", "Intelligence", "discussion", "Emotion"], ans: "Emotion" },
+            { q: "To ... is to change something to make it the way you want.", type: "mcq", options: ["custom", "customize", "increase", "reduce"], ans: "customize" },
+            { q: "The ... is a link between people, things or ideas.", type: "mcq", options: ["connection", "pollution", "bank", "lack"], ans: "connection" },
+            { q: "To ... is to see or become aware of something.", type: "mcq", options: ["hear", "taste", "listen", "notice"], ans: "notice" },
+            { q: "... means taking actions without waiting for others.", type: "mcq", options: ["Initiative", "End", "Finish", "Spend"], ans: "Initiative" },
+            { q: "... is money or gifts given to help a project.", type: "mcq", options: ["Helping", "Giving", "Presenting", "Donation"], ans: "Donation" },
+            { q: "The ... person is someone who tells the truth and don't cheat.", type: "mcq", options: ["greedy", "cheat", "honest", "lazy"], ans: "honest" },
+            { q: "To ... is to stop doing something because it is too bad.", type: "mcq", options: ["quite", "calm", "quit", "quiet"], ans: "quit" },
+            { q: "To be ... is to feel sad when something doesn't work out.", type: "mcq", options: ["respected", "disappointed", "advanced", "happy"], ans: "disappointed" },
+            { q: "The ... in Egypt is cold in winter and hot in summer.", type: "mcq", options: ["cost", "climate", "whether", "weather"], ans: "climate" },
+            { q: "We should care ... our country.", type: "mcq", options: ["on", "in", "of", "for"], ans: "for" },
+            { q: "The word instantly is similar in meaning to the word ...", type: "mcq", options: ["immediately", "near", "close", "far"], ans: "immediately" },
+            { q: "The 'AI' doesn't have feelings as ...", type: "mcq", options: ["robots", "humans", "machines", "tools"], ans: "humans" },
+            { q: "... includes inventions and improvements.", type: "mcq", options: ["Invitation", "Public", "Fiction", "Innovation"], ans: "Innovation" },
+            { q: "At the end of the week, the lesson will be ... just for you.", type: "mcq", options: ["accustomed", "customized", "basted", "cost"], ans: "customized" },
+            { q: "All homework was ... checked and no one had to wait.", type: "mcq", options: ["instantly", "instant", "once", "quick"], ans: "instantly" },
+            { q: "You will be taught so much ... Friday.", type: "mcq", options: ["at", "of", "by", "in"], ans: "by" },
+            { q: "The robot teacher didn't smile or ... when students felt tired or sad.", type: "mcq", options: ["remind", "think", "notice", "mention"], ans: "notice" },
+            { q: "Technology can help but it can't replace the care and ... of a real teacher.", type: "mcq", options: ["home", "house", "connection", "place"], ans: "connection" },
+            { q: "In the future AI won't replace the ... teacher.", type: "mcq", options: ["robot", "machine", "unreal", "real"], ans: "real" },
+            { q: "Zeina asked local people for ... She was honest about how the money would be used.", type: "mcq", options: ["donation", "water", "food", "clothes"], ans: "donation" },
+            { q: "Zeina felt disappointed but she didn't give ...", type: "mcq", options: ["away", "up", "off", "out"], ans: "up" },
+            { q: "They also built a better watering ...", type: "mcq", options: ["school", "class", "system", "playground"], ans: "system" },
+            { q: "They learned how to ... for different kinds of plants.", type: "mcq", options: ["care", "look", "search", "wait"], ans: "care" },
+            { q: "The word frustrated is the synonym of the word ...", type: "mcq", options: ["determined", "disappointed", "courage", "honest"], ans: "disappointed" },
+            { q: "We add the suffix ... to the adjective kind to make it a noun.", type: "mcq", options: ["tion", "ment", "er", "ness"], ans: "ness" },
+            { q: "... means the total time a person spends looking at screens.", type: "mcq", options: ["Night mode", "Smartboard", "Screen time", "Free time"], ans: "Screen time" },
+            { q: "Teenagers ... through social media.", type: "mcq", options: ["scroll", "spend", "stay", "send"], ans: "scroll" },
+            { q: "Some screen time is ... like doing school work or learning a skill online.", type: "mcq", options: ["useless", "harmful", "unimportant", "productive"], ans: "productive" },
+            { q: "It is important to ... screen use with physical activity.", type: "mcq", options: ["limit", "end", "balance", "watch"], ans: "balance" },
+            { q: "Spending too much time on screens can affect your health physically and ...", type: "mcq", options: ["mind", "mentally", "physically", "critically"], ans: "mentally" },
+            { q: "Spending too much time on screens can cause diseases such as tired eyes and ...", type: "mcq", options: ["headaches", "stomachache", "toothache", "colic"], ans: "headaches" },
+            { q: "Spending too much time on screens can also make it harder to ...", type: "mcq", options: ["eat", "drink", "focus", "sleep"], ans: "sleep" },
+            { q: "To avoid these side ..., you should take short breaks.", type: "mcq", options: ["reflects", "effects", "facts", "affects"], ans: "effects" },
+            { q: "An ... is a person who knows a lot about something.", type: "mcq", options: ["expert", "architect", "engineer", "email"], ans: "expert" },
+            { q: "To ... is to keep things equal or in the right amount.", type: "mcq", options: ["Role", "Balance", "Screen", "Tradition"], ans: "Balance" },
+            { q: "... means useful or helpful for learning or work.", type: "mcq", options: ["Playing", "Paying", "collecting", "Productive"], ans: "Productive" },
+            { q: "Cutting-... is something new and advanced.", type: "mcq", options: ["edge", "wing", "rug", "leg"], ans: "edge" },
+            { q: "To be ... is to be happy about something you or others achieved.", type: "mcq", options: ["proud", "brave", "stupid", "lazy"], ans: "proud" },
+            { q: "Something that takes attention away is known as ...", type: "mcq", options: ["attract", "attraction", "distraction", "connection"], ans: "distraction" },
+            { q: "Materials used to help plants grow are known as natural ...", type: "mcq", options: ["fruit", "vegetables", "discrimination", "fertilizers"], ans: "fertilizers" },
+            { q: "We should caring ... the earth and future generations.", type: "mcq", options: ["after", "for", "to", "after"], ans: "for" },
+            { q: "To be ... means not to be easily distracted.", type: "mcq", options: ["distracted", "lazy", "focused", "sad"], ans: "focused" },
+            { q: "To find ... is to find answers to problems.", type: "mcq", options: ["solutions", "chemicals", "gases", "fertilizers"], ans: "solutions" },
+            { q: "The ... thing is something which uses technology wisely.", type: "mcq", options: ["slice", "short", "late", "smart"], ans: "smart" },
+            { q: "Eco-... means not harmful to nature.", type: "mcq", options: ["friend", "friendly", "ebook", "relative"], ans: "friendly" },
+            { q: "Egypt is working ... smart projects like the monorail.", type: "mcq", options: ["on", "in", "at", "of"], ans: "on" },
+            { q: "Too much screen time can cause ...", type: "mcq", options: ["pollution", "smoke", "stress", "strategy"], ans: "stress" },
+            { q: "Good habits make your body and mind ...", type: "mcq", options: ["healthy", "wealthy", "unhealthy", "filthy"], ans: "healthy" },
+            { q: "Young people are the hope of the ...", type: "mcq", options: ["past years", "future", "past", "old days"], ans: "future" },
+            { q: "My father will be ... if I fail the exam.", type: "mcq", options: ["shocked", "happy", "cheerful", "smart"], ans: "shocked" },
+            { q: "I will turn off social media ...", type: "mcq", options: ["light", "tap", "notifications", "notes"], ans: "notifications" },
+            { q: "I want to feel more ... control of my time.", type: "mcq", options: ["on", "in", "at", "of"], ans: "in" },
+            { q: "The word stressed is the opposite of ...", type: "mcq", options: ["relaxed", "nervous", "angry", "worried"], ans: "relaxed" },
+            { q: "Students started eating ... fresh tomatoes and lettuce.", type: "mcq", options: ["with", "by", "in", "of"], ans: "with" },
+            { q: "My father is ... for every member of our family.", type: "mcq", options: ["wait", "responsible", "known", "famous"], ans: "responsible" },
+            { q: "Students learnt about ... global responsibility.", type: "mcq", options: ["eco-friendly", "harmful", "bad", "unhealthy"], ans: "eco-friendly" },
+            { q: "The global responsibility means caring ... the earth.", type: "mcq", options: ["of", "on", "for", "with"], ans: "for" },
+            { q: "A ... is a list of planned activities.", type: "mcq", options: ["map", "chart", "schedule", "card"], ans: "schedule" },
+            { q: "A ... is a way of looking at something.", type: "mcq", options: ["picture", "photo", "image", "perspective"], ans: "perspective" },
+            { q: "... means the ability to make new ideas.", type: "mcq", options: ["Resilience", "Creativity", "Confidence", "Trust"], ans: "Creativity" },
+            { q: "The ... is a simple model of a design.", type: "mcq", options: ["port", "portion", "prototype", "typewriter"], ans: "prototype" },
+            { q: "Designers are everyday problem ...", type: "mcq", options: ["doers", "solvers", "makers", "users"], ans: "solvers" },
+            { q: "Designers ... things that are useful, easy to understand and fun to use.", type: "mcq", options: ["show", "see", "create", "ignore"], ans: "create" },
+            { q: "Great designers draw pictures and make ... objects.", type: "mcq", options: ["ugly", "hard", "tough", "stylish"], ans: "stylish" },
+            { q: "Great designers explore ideas from different ...", type: "mcq", options: ["perspectives", "corners", "places", "platforms"], ans: "perspectives" },
+            { q: "The designers test simple models called ...", type: "mcq", options: ["potatoes", "pasta", "prototype", "type"], ans: "prototype" },
+            { q: "Creativity, listening and curiosity are important skills in ...", type: "mcq", options: ["resign", "design", "desert", "risk"], ans: "design" },
+            { q: "Designers think ... the function of things and how people interact with them.", type: "mcq", options: ["in", "on", "about", "off"], ans: "about" },
+            { q: "The word job is a synonym to the word ...", type: "mcq", options: ["interaction", "function", "fact", "reaction"], ans: "function" },
+            { q: "The students should ... with the teacher's explanation.", type: "mcq", options: ["interact", "behave", "quit", "act"], ans: "interact" },
+            { q: "Students going to school put their books in their ...", type: "mcq", options: ["package", "suitcases", "backpacks", "backs"], ans: "backpacks" },
+            { q: "What ... are you? I am 75 kilograms.", type: "mcq", options: ["height", "weight", "much", "heavy"], ans: "weight" },
+            { q: "Designing a school backpack includes style, comfort, space, weight and ...", type: "mcq", options: ["safety", "insecurity", "danger", "risk"], ans: "safety" },
+            { q: "A designer for life might help people organize their time or ... relationship problems.", type: "mcq", options: ["complicate", "solve", "complex", "forget"], ans: "solve" },
+            { q: "Design thinking means caring ... people and imagining better solutions.", type: "mcq", options: ["of", "with", "in", "about"], ans: "about" },
+            { q: "To be a designer, all you need is a creative mind and a ... to improve the world.", type: "mcq", options: ["drought", "desire", "distance", "dessert"], ans: "desire" },
+            { q: "What is a prototype? A prototype is a simple ...", type: "mcq", options: ["medal", "disc", "model", "middle"], ans: "model" },
+            { q: "... style, what is important when designing a backpack?", type: "mcq", options: ["Beside", "Besides", "Close", "Next"], ans: "Besides" },
+            { q: "The word ... means what something is designed to do.", type: "mcq", options: ["function", "desire", "style", "stylish"], ans: "function" },
+            { q: "I value a strong ... with my family.", type: "mcq", options: ["ship", "shape", "relationship", "share"], ans: "relationship" },
+            { q: "He had a strong ... to learn.", type: "mcq", options: ["desire", "cheese", "dessert", "desert"], ans: "desire" },
+            { q: "The old chair offered surprising ...", type: "mcq", options: ["comfort", "sort", "fort", "port"], ans: "comfort" },
+            { q: "Her new outfit was ... and comfortable.", type: "mcq", options: ["vanish", "style", "stylish", "foolish"], ans: "stylish" },
+            { q: "... means effective and suitable.", type: "mcq", options: ["Practical", "Partial", "Physical", "Mental"], ans: "Practical" },
+            { q: "The antonym of relaxed is ...", type: "mcq", options: ["nervous", "calm", "quiet", "comfortable"], ans: "nervous" },
+            { q: "We should help the ... feel welcome.", type: "mcq", options: ["corners", "newcomers", "news", "corks"], ans: "newcomers" },
+            { q: "The newcomers feel ... and nervous during the break.", type: "mcq", options: ["confused", "happy", "excited", "glad"], ans: "confused" },
+            { q: "Good designs starts with real people and ... feelings.", type: "mcq", options: ["unreal", "fake", "false", "real"], ans: "real" },
+            { q: "The school garden has an impact ... the students.", type: "mcq", options: ["of", "on", "about", "in"], ans: "on" },
+            { q: "Students were now more careful ... the school garden.", type: "mcq", options: ["of", "with", "by", "at"], ans: "with" },
+            { q: "... the end of the school day, we went home.", type: "mcq", options: ["At", "In", "Of", "About"], ans: "At" },
+            { q: "... is the science or practice of farming.", type: "mcq", options: ["Industry", "Agriculture", "Engineering", "Medicine"], ans: "Agriculture" },
+            { q: "... means working hard at something because it is important.", type: "mcq", options: ["Developed", "Deduction", "Dedicated", "Danger"], ans: "Dedicated" },
+            { q: "... is to think of and suggest many ideas quickly for creating something new.", type: "mcq", options: ["Think", "Brain", "Mind", "Brainstorm"], ans: "Brainstorm" },
+            { q: "The word crazy means very ...", type: "mcq", options: ["sane", "unusual", "usual", "wise"], ans: "unusual" },
+            { q: "A ... is similar in meaning to a friend.", type: "mcq", options: ["body", "lady", "rude", "buddy"], ans: "buddy" },
+            { q: "Her signs and drawings were beautiful and ... others to add art around the school.", type: "mcq", options: ["inspired", "sent", "discouraged", "refused"], ans: "inspired" },
+            { q: "Being honest with others and with yourself helps people ... you.", type: "mcq", options: ["confuse", "doubts", "trust", "disagree"], ans: "trust" },
+            { q: "After the long day's work, he decided to ... the job and find another one.", type: "mcq", options: ["join", "quit", "enjoy", "build"], ans: "quit" },
+            { q: "She is ... to her studies and does her homework on time.", type: "mcq", options: ["lazy", "late", "angry", "dedicated"], ans: "dedicated" },
+            { q: "I ... my friends and always ask them for advice.", type: "mcq", options: ["trust", "blame", "teach", "copy"], ans: "trust" },
+            { q: "We should realize our strengths and weaknesses and use them ...", type: "mcq", options: ["badly", "rudely", "wisely", "foolishly"], ans: "wisely" },
+            { q: "In a careful and thoughtful way; not just accepting things as they are ...", type: "mcq", options: ["physically", "critically", "emotionally", "naturally"], ans: "critically" },
+            { q: "To start or cause something to happens is to ...", type: "mcq", options: ["end", "conclude", "spark", "shock"], ans: "spark" },
+            { q: "... is related to what is right or wrong in behaviour.", type: "mcq", options: ["Molar", "Rural", "Moral", "Role"], ans: "Moral" },
+            { q: "The ability to understand and share someone else's feelings is defined as ...", type: "mcq", options: ["empathy", "creativity", "activity", "industry"], ans: "empathy" },
+            { q: "Different kinds of types; many and not the same means ...", type: "mcq", options: ["unique", "various", "basic", "careful"], ans: "various" },
+            { q: "... are ways of thinking about something; point of view.", type: "mcq", options: ["Points", "Purposes", "Perspectives", "Discussions"], ans: "Perspectives" },
+            { q: "Reading stories can greatly ... the way we think and understand the world around us.", type: "mcq", options: ["improve", "damage", "destroy", "spoil"], ans: "improve" },
+            { q: "Through stories we see how the characters ... to difficult situations.", type: "mcq", options: ["face", "meet", "respond", "solve"], ans: "respond" },
+            { q: "This allows us to explore ... types of problems- emotional, social or moral.", type: "mcq", options: ["same", "a little", "much", "various"], ans: "various" },
+            { q: "Stories also introduce us to different ..., cultures and lifestyles.", type: "mcq", options: ["perspectives", "prepositions", "positions", "problem"], ans: "perspectives" },
+            { q: "We begin to develop ... and learn that problems can have more than one solution.", type: "mcq", options: ["cruelty", "unkindness", "empathy", "hatred"], ans: "empathy" },
+            { q: "We should think ... about our choices.", type: "mcq", options: ["critical", "physically", "mental", "critically"], ans: "critically" },
+            { q: "Through stories, we see how the characters solve ...", type: "mcq", options: ["conflicts", "facts", "photos", "images"], ans: "conflicts" },
+            { q: "Stories help us to reflect ... our own lives.", type: "mcq", options: ["in", "on", "of", "about"], ans: "on" },
+            { q: "Moreover, stories ... our imagination and make learning more enjoyable.", type: "mcq", options: ["spark", "share", "depart", "speak"], ans: "spark" },
+            { q: "Stories entertain us, teach us important life skills and help us grow mentally and ...", type: "mcq", options: ["physically", "critically", "emotionally", "tall"], ans: "emotionally" },
+            { q: "... the end, reading stories isn't just fun; it is a powerful way to be wiser.", type: "mcq", options: ["On", "At", "Of", "In"], ans: "In" },
+            { q: "Reading stories is a powerful way to become wiser and more ... of the world.", type: "mcq", options: ["know", "see", "hear", "aware"], ans: "aware" },
+            { q: "Stories help increase our ...", type: "mcq", options: ["awareness", "wealth", "money", "profits"], ans: "awareness" },
+            { q: "Teaching us different ways to solve problems is one of the ... of reading stories.", type: "mcq", options: ["cons", "demerits", "benefits", "disadvantages"], ans: "benefits" },
+            { q: "A ... is a suggestion about the best thing to do.", type: "mcq", options: ["recommendation", "situation", "connection", "influence"], ans: "recommendation" },
+            { q: "A ... is a formal discussion of an issue at a public meeting or in a parliament.", type: "mcq", options: ["problem", "story", "character", "debate"], ans: "debate" },
+            { q: "The word ... means not right or fair.", type: "mcq", options: ["fair", "just", "unfair", "unable"], ans: "unfair" },
+            { q: "... means in an honest way.", type: "mcq", options: ["Physically", "Honestly", "Emotionally", "Mentally"], ans: "Honestly" },
+            { q: "The word ... means being unable to move.", type: "mcq", options: ["steal", "steel", "took", "stuck"], ans: "stuck" },
+            { q: "You shouldn't be angry when someone ... with you.", type: "mcq", options: ["agrees", "disagrees", "accepts", "supports"], ans: "disagrees" },
+            { q: "Don't shout to win ...", type: "mcq", options: ["arguments", "advice", "suggestion", "recommendation"], ans: "arguments" },
+            { q: "Stories and films can ... how we react.", type: "mcq", options: ["influence", "do", "make", "take"], ans: "influence" },
+            { q: "You should stay ... during the debate.", type: "mcq", options: ["worried", "calm", "nervous", "stressed"], ans: "calm" },
+            { q: "Don't ... the others' opinions.", type: "mcq", options: ["respect", "regard", "ignore", "value"], ans: "ignore" },
+            { q: "The ... story is made up with imaginary characters.", type: "mcq", options: ["fiction", "non-fiction", "historical", "folk"], ans: "fiction" },
+            { q: "... stories are traditional stories with lessons.", type: "mcq", options: ["fiction", "non-fiction", "historical", "folk"], ans: "folk" },
+            { q: "... stories are true stories based on real events.", type: "mcq", options: ["fiction", "non-fiction", "imaginary", "fictional"], ans: "non-fiction" },
+            { q: "... are about exciting journeys and brave characters.", type: "mcq", options: ["Fables", "Cartoons", "Adventure stories", "Historical"], ans: "Adventure stories" },
+            { q: "... stories are based on real events from the past.", type: "mcq", options: ["Fables", "fiction", "Adventure", "Historical"], ans: "Historical" },
+            { q: "... are short tales that teach a moral often with talking animals.", type: "mcq", options: ["Fiction", "Non-fiction", "Fables", "Folk"], ans: "Fables" },
+            { q: "Giving people confidence and the power to act is known as ...", type: "mcq", options: ["empowering", "fuel", "energy", "strong"], ans: "empowering" },
+            { q: "An ... is a strong desire to achieve something big.", type: "mcq", options: ["nutrition", "ambition", "production", "culture"], ans: "ambition" },
+            { q: "... means not giving up; working hard toward a goal.", type: "mcq", options: ["recommendation", "suggestion", "determination", "situation"], ans: "determination" },
+            { q: "The word ... means unique or valuable in a different way.", type: "mcq", options: ["common", "usual", "ordinary", "special"], ans: "special" },
+            { q: "The word ... means bravery to do something new or scary.", type: "mcq", options: ["courage", "weakness", "fiction", "fable"], ans: "courage" },
+            { q: "... is the ability to recover after problems or failure.", type: "mcq", options: ["Value", "Resilience", "Respect", "Honesty"], ans: "Resilience" },
+            { q: "Zeina was elected council ... at school.", type: "mcq", options: ["student", "pupil", "president", "architect"], ans: "president" },
+            { q: "She learnt a lot from the garden project, especially about being a real ...", type: "mcq", options: ["doctor", "teacher", "tailor", "leader"], ans: "leader" },
+            { q: "Being a leader ... doing everything alone.", type: "mcq", options: ["help", "say", "doesn't mean", "tell"], ans: "doesn't mean" },
+            { q: "We add the prefix ... to the noun 'power' to change into a verb.", type: "mcq", options: ["em", "il", "ir", "im"], ans: "em" },
+            { q: "The wise leader should be ... when things were hard.", type: "mcq", options: ["transplant", "transparent", "transport", "translate"], ans: "transparent" },
+            { q: "She wanted to help students believe that they could ... their school.", type: "mcq", options: ["exchange", "leave", "live", "change"], ans: "change" },
+            { q: "What new role did Zeina ... at her school?", type: "mcq", options: ["take on", "take off", "take after", "take away"], ans: "take on" },
+            { q: "Every good story has conflicts and a clear ...", type: "mcq", options: ["resolution", "view", "value", "respect"], ans: "resolution" }
+        ];
+
+        // --- Logic ---
+        let currentModel = [];
+        let answers = {};
+        const questionsPerModel = 35; // We will distribute them
+        const TOTAL_QUESTIONS_COUNT = questionBank.length;
+
+        // Intro Sequence
+        window.addEventListener('load', () => {
+            let count = 3;
+            const counter = document.getElementById('countdown');
+            const interval = setInterval(() => {
+                count--;
+                counter.innerText = count;
+                if (count <= 0) {
+                    clearInterval(interval);
+                    document.getElementById('intro-overlay').classList.add('fade-out');
+                    setTimeout(() => {
+                        document.getElementById('intro-overlay').style.display = 'none';
+                        document.getElementById('main-app').classList.remove('hidden');
+                        document.getElementById('main-app').classList.add('animate-pop');
+                    }, 1000);
+                }
+            }, 1000);
+        });
+
+        // Generate Model
+        function generateModel(modelId) {
+            // Shuffle questions based on modelId for consistency
+            // Using a simple seeding mechanism (modelId) to sort
+            let shuffed = [...questionBank].sort((a, b) => {
+                let strA = a.q + modelId;
+                let strB = b.q + modelId;
+                // Simple hash comparison to create a deterministic shuffle for each model
+                return (strA.length * modelId) - (strB.length * modelId) + (a.options[0].length - b.options[0].length);
+            });
+
+            // Further randomization to ensure variety even if question lengths are similar
+            if (modelId % 2 === 0) shuffed.reverse();
+            
+            // Slice 40 questions per model (increased from 35 due to large bank)
+            const count = 40;
+            const start = ((modelId - 1) * 20) % shuffed.length;
+            
+            let modelQs = [];
+            for(let i=0; i<count; i++) {
+                modelQs.push(shuffed[(start + i) % shuffed.length]);
+            }
+
+            return modelQs.sort(() => Math.random() - 0.5); // Final random shuffle for display
+        }
+
+        function startQuiz(modelId) {
+            const name = document.getElementById('student-name').value.trim();
+            if (!name) {
+                document.getElementById('login-error').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('header-model-name').innerText = `Model ${modelId}`;
+            
+            currentModel = generateModel(modelId);
+            renderQuestions();
+            window.scrollTo(0, 0);
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            currentModel.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl shadow-md p-6 card-hover border-l-4 border-blue-500 relative";
+                
+                const qNum = document.createElement('span');
+                qNum.className = "absolute top-4 left-4 text-gray-300 font-bold text-xl en-font";
+                qNum.innerText = `#${index + 1}`;
+
+                const qText = document.createElement('h3');
+                qText.className = "text-xl font-bold text-gray-800 mb-4 pr-8 text-right en-font";
+                qText.innerText = item.q;
+
+                card.appendChild(qNum);
+                card.appendChild(qText);
+
+                if (item.type === 'mcq') {
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.className = "grid grid-cols-1 md:grid-cols-2 gap-3 en-font";
+                    
+                    item.options.forEach(opt => {
+                        const wrapper = document.createElement('div');
+                        const input = document.createElement('input');
+                        input.type = 'radio';
+                        input.name = `q-${index}`;
+                        input.id = `q-${index}-${opt}`;
+                        input.value = opt;
+                        input.className = "hidden option-radio";
+                        input.onchange = () => answers[index] = opt;
+
+                        const label = document.createElement('label');
+                        label.htmlFor = `q-${index}-${opt}`;
+                        label.className = "block p-3 border rounded-lg cursor-pointer hover:bg-gray-50 text-center transition select-none";
+                        label.innerText = opt;
+
+                        wrapper.appendChild(input);
+                        wrapper.appendChild(label);
+                        optionsDiv.appendChild(wrapper);
+                    });
+                    card.appendChild(optionsDiv);
+                } else {
+                    const input = document.createElement('input');
+                    input.type = "text";
+                    input.className = "w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none en-font text-left";
+                    input.placeholder = "Type your answer here...";
+                    input.oninput = (e) => answers[index] = e.target.value;
+                    card.appendChild(input);
+                }
+
+                container.appendChild(card);
+            });
+        }
+
+        function finishQuiz() {
+            // Grading
+            let score = 0;
+            let total = currentModel.length;
+            let corrections = [];
+
+            currentModel.forEach((item, index) => {
+                let userAns = answers[index] || "";
+                let correctAns = item.ans;
+                let isCorrect = false;
+
+                if (item.type === 'mcq') {
+                    if (userAns === correctAns) isCorrect = true;
+                } else {
+                    // Fuzzy Text Matching
+                    const clean = (str) => str.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"").split(/\s+/);
+                    const uWords = clean(userAns);
+                    const cWords = clean(correctAns);
+                    
+                    let matchCount = 0;
+                    uWords.forEach(w => {
+                        if (cWords.includes(w)) matchCount++;
+                    });
+
+                    // 50% match requirement
+                    if (cWords.length > 0 && (matchCount / cWords.length) >= 0.5) isCorrect = true;
+                }
+
+                if (isCorrect) {
+                    score++;
+                } else {
+                    corrections.push({
+                        q: item.q,
+                        user: userAns || "No Answer",
+                        correct: correctAns
+                    });
+                }
+            });
+
+            // Show Celebration Toast
+            const celeb = document.getElementById('celebration-overlay');
+            const name = document.getElementById('student-name').value;
+            
+            document.getElementById('celeb-name').innerText = name;
+            document.getElementById('celeb-score').innerText = `${score} / ${total}`;
+            
+            celeb.classList.remove('hidden');
+
+            setTimeout(() => {
+                celeb.classList.add('hidden');
+                showResults(score, total, corrections, name);
+            }, 5000);
+        }
+
+        function showResults(score, total, corrections, name) {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            window.scrollTo(0, 0);
+
+            document.getElementById('result-student-name').innerText = name;
+            document.getElementById('final-score').innerText = `${score} / ${total}`;
+            
+            const percentage = (score / total) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            
+            let feedback = "";
+            let color = "";
+            if (percentage === 100) {
+                feedback = "🌟 Excellent!";
+                color = "text-yellow-500";
+            } else if (percentage >= 75) {
+                feedback = "👍 Good job!";
+                color = "text-green-500";
+            } else if (percentage < 50) {
+                feedback = "💪 Keep practicing!";
+                color = "text-red-500";
+            } else {
+                feedback = "👌 Well done!"; // Gap filler for 50-74
+                color = "text-blue-500";
+            }
+            
+            const fbElem = document.getElementById('feedback-msg');
+            fbElem.innerText = feedback;
+            fbElem.className = `text-4xl font-bold mb-4 ${color}`;
+
+            // Render corrections
+            const corrContainer = document.getElementById('corrections-container');
+            corrContainer.innerHTML = ''; // Keep header
+
+            if (corrections.length === 0) {
+                corrContainer.innerHTML = '<div class="text-center text-green-600 text-xl font-bold py-10">All answers are correct! Amazing! 🎉</div>';
+            } else {
+                const header = document.createElement('h3');
+                header.className = "text-2xl font-bold text-gray-700 border-b-2 border-gray-200 pb-2 mb-6";
+                header.innerText = "Review Incorrect Answers مراجعة الأخطاء";
+                corrContainer.appendChild(header);
+
+                corrections.forEach(c => {
+                    const box = document.createElement('div');
+                    box.className = "bg-white p-6 rounded-lg shadow border-l-4 border-red-500 mb-4";
+                    
+                    const qt = document.createElement('p');
+                    qt.className = "font-bold text-gray-800 mb-3 en-font text-lg";
+                    qt.innerText = c.q;
+
+                    const wrong = document.createElement('div');
+                    wrong.className = "text-red-600 mb-2 en-font bg-red-50 p-2 rounded";
+                    wrong.innerText = `Your Answer: ${c.user}`;
+
+                    const right = document.createElement('div');
+                    right.className = "text-green-700 font-bold en-font bg-green-50 p-2 rounded";
+                    right.innerText = `Correct Answer: ${c.correct}`;
+
+                    box.appendChild(qt);
+                    box.appendChild(wrong);
+                    box.appendChild(right);
+                    corrContainer.appendChild(box);
+                });
+            }
+        }
+
+    </script>
+</body>
+</html>
